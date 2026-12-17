@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دفتر جني الزيتون</title>
+<meta name="claude:search" content="An Arabic, right-to-left harvest logbook for an olive picking season. Each day logs workers and their pay, kilograms picked, sacks, mill fee and oil obtained with its yield, the day's bulk oil price, food, fuel and other costs, and any oil sold. Totals show stored oil, its value at the latest bulk price, expenses and expected profit, with a month calendar, day list and CSV export. Also called an olive harvest tracker, olive mill log, or farm expense book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10130a);--ink:light-dark(#1d2110,#eef0e2);--mut:light-dark(#5d6447,#a9ae92);--card:light-dark(#f2f4e6,#1a1f10);--line:light-dark(#dde2c8,#2e351d);--ol:#3f4d17;--ol2:#62781d;--gold:#e2a91f;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.num{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+h2{font-size:22px;margin:28px 0 10px;line-height:1.2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ol);color:#fff;padding:20px 0 22px}
+header h1{font-size:clamp(30px,8vw,46px);line-height:1.05;margin:0;font-weight:800}
+.sub{color:#d6deb0;font-size:14px;margin-top:6px}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero svg{flex:none}
+.net{margin-top:16px}
+.net small,.stats small{display:block;color:#d6deb0;font-size:13px}
+.net b{font-size:clamp(38px,11vw,58px);line-height:1.05;color:var(--gold);font-weight:800}
+.net p{margin:2px 0 0;color:#d6deb0;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px}
+.stats b{font-size:21px}
+.stats .gold{background:rgba(226,169,31,.22)}
+.alert{margin-top:8px;background:#7a1f16;border-radius:10px;padding:6px 12px;font-size:15px}
+.unit{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:#d6deb0;flex-wrap:wrap}
+.unit button{background:rgba(255,255,255,.12);color:#fff;padding:0 14px;min-height:36px;border-radius:18px}
+.unit button[aria-pressed=true]{background:var(--gold);color:#1d1a08;font-weight:800}
+#sync{font-size:13px;color:#d6deb0;margin-top:8px}
+</style>
+<header><div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>دفتر جني الزيتون</h1>
+      <div class="sub">موسم 2026 – 2027 · المبالغ بالدينار التونسي</div>
+    </div>
+    <svg width="84" height="84" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M8 92 Q44 62 92 8" stroke="#c9d39a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#a3b84c">
+        <ellipse cx="30" cy="62" rx="15" ry="5" transform="rotate(-70 30 62)"/>
+        <ellipse cx="44" cy="70" rx="15" ry="5" transform="rotate(10 44 70)"/>
+        <ellipse cx="52" cy="36" rx="15" ry="5" transform="rotate(-75 52 36)"/>
+        <ellipse cx="66" cy="44" rx="15" ry="5" transform="rotate(5 66 44)"/>
+        <ellipse cx="76" cy="16" rx="13" ry="4.5" transform="rotate(-80 76 16)"/>
+      </g>
+      <g fill="#1c1a10" stroke="#e2a91f" stroke-width="1.2">
+        <ellipse cx="40" cy="54" rx="6" ry="7.5"/>
+        <ellipse cx="60" cy="58" rx="6" ry="7.5"/>
+        <ellipse cx="70" cy="28" rx="5.5" ry="7"/>
+      </g>
+    </svg>
+  </div>
+  <div class="net">
+    <small>الربح المتوقّع (لو تبيع الزيت المخزّن بآخر سوم باز)</small>
+    <b class="num" id="tNet">0</b>
+    <p>= المقبوض من البيع + قيمة الزيت المخزّن − كل المصاريف</p>
+  </div>
+  <div class="stats">
+    <div class="gold"><small>الزيت المخزّن (<span class="u">لتر</span>)</small><b class="num" id="tOil">0</b></div>
+    <div class="gold"><small id="tBaseLbl">آخر سوم باز</small><b class="num" id="tBase">—</b></div>
+    <div class="gold"><small>قيمة الزيت بهذا السوم</small><b class="num" id="tVal">0</b></div>
+    <div class="gold"><small>قبضت من البيع</small><b class="num" id="tRec">0</b></div>
+    <div><small>المصاريف</small><b class="num" id="tExp">0</b></div>
+    <div><small>الزيتون المجني (كغ) · الشكاير</small><b class="num" id="tKg">0</b></div>
+    <div><small>زيتون مبيوع · معصور (كغ)</small><b class="num" id="tSplit">0</b></div>
+    <div><small>المردودية المتوسطة</small><b class="num" id="tYield">—</b></div>
+  </div>
+  <div class="alert" id="wOwed" hidden></div>
+  <div class="alert" id="owed" hidden></div>
+  <div class="unit">وحدة الزيت:
+    <button type="button" data-unit="لتر" aria-pressed="true">لتر</button>
+    <button type="button" data-unit="كغ" aria-pressed="false">كغ</button>
+  </div>
+  <div id="sync">جارٍ التحميل…</div>
+</div></header>
+
+<style>
+.add{display:block;width:100%;background:var(--gold);color:#1d1a08;font-weight:800;font-size:20px;padding:14px;margin:16px 0 0;border-radius:14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calhead b{font-size:18px}
+.calhead button{background:var(--card);width:48px;font-size:22px;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.cal .dn{text-align:center;font-size:13px;color:var(--mut)}
+.cal button{background:var(--card);min-height:54px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:16px}
+.cal button small{font-size:11px}
+.cal button.has{background:var(--ol2);color:#fff;font-weight:800}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--gold)}
+</style>
+<main class="wrap">
+  <button class="add" id="addBtn">+ إضافة اليوم رقم 1</button>
+
+  <h2>التقويم</h2>
+  <div class="calhead">
+    <button id="prevM" aria-label="الشهر السابق">›</button>
+    <b id="monthLbl"></b>
+    <button id="nextM" aria-label="الشهر التالي">‹</button>
+  </div>
+  <div class="cal" id="cal"></div>
+  <p class="hint">اضغط على أي يوم لإضافة بياناته أو تعديلها — حتى لو تحب تسجّل سوم الباز فقط. الأيام الخضراء فيها تسجيل.</p>
+
+<style>
+.days{display:grid;gap:10px}
+.day{background:var(--card);border-radius:14px;padding:12px 14px;text-align:start;width:100%;display:block;border:1px solid var(--line)}
+.day .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.day .top b{font-size:19px}
+.day .top span{color:var(--mut);font-size:14px}
+.day .row{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin-top:4px;color:var(--mut)}
+.day .row b{color:var(--ink)}
+.neg,.neg b{color:var(--red)!important}
+.emptymsg{color:var(--mut);background:var(--card);padding:16px;border-radius:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:var(--card);border:1px solid var(--line);padding:0 16px;flex:1 1 180px}
+</style>
+  <h2>الأيام المسجلة</h2>
+  <div class="days" id="days"></div>
+
+  <h2>تصدير ونسخ</h2>
+  <div class="tools">
+    <button id="csvBtn">تنزيل ملف Excel (CSV)</button>
+    <button id="copyBtn">نسخ الملخص كنص</button>
+  </div>
+  <p class="hint" id="toolMsg"></p>
+  <div style="height:40px"></div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(10,12,5,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel h3{margin:0;font-size:26px;line-height:1.1}
+#fDay{color:var(--mut);font-size:15px}
+fieldset{border:1px solid var(--line);border-radius:14px;margin:12px 0 0;padding:6px 12px 12px}
+legend{font-weight:800;padding:0 6px;color:var(--ol2)}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g .full{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--mut)}
+.mode{display:grid;gap:6px}
+.mode label{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;font-size:16px;color:var(--ink)}
+.mode input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ol2)}
+.mode label:has(input:checked){border-color:var(--ol2);background:light-dark(#e3ebc4,#2a3412);font-weight:700}
+input,textarea{width:100%;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;margin-top:2px}
+textarea{min-height:64px;resize:vertical}
+.calc{font-size:14px;color:var(--ol2);font-weight:600;margin-top:6px}
+.calc:empty{display:none}
+.preview{position:sticky;bottom:0;background:var(--ol);color:#fff;border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.preview small{display:block;color:#d6deb0;font-size:12px}
+.preview b{font-size:18px}
+.preview .pn b{color:var(--gold)}
+#err{color:var(--red);font-weight:600;margin:8px 0 0}
+#err:empty{display:none}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.save{background:var(--gold);color:#1d1a08;font-weight:800;flex:2 1 160px;padding:0 16px;font-size:18px}
+.cancel{background:var(--card);flex:1 1 100px;padding:0 16px}
+.del{background:transparent;color:var(--red);border:1px solid var(--red);padding:0 16px;flex:1 1 100%}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <form class="panel" id="form" novalidate>
+    <div class="phead"><h3 id="fTitle">اليوم رقم 1</h3><span id="fDay"></span></div>
+    <p class="hint" id="prefillHint" hidden>عبّأنا أجرة العامل من آخر يوم — غيّرها إن لزم.</p>
+
+    <fieldset><legend>التاريخ والمكان</legend>
+      <div class="g">
+        <div><label for="fDate">تاريخ اليوم</label><input type="date" id="fDate" required></div>
+        <div><label for="f_plot">القطعة / السانية</label><input id="f_plot" type="text" autocomplete="off"></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>شنوة عملت بالزيتون النهار هذا؟</legend>
+      <div class="mode">
+        <label><input type="radio" name="mode" id="m_sell" value="sell"> بعت الزيتون</label>
+        <label><input type="radio" name="mode" id="m_mill" value="mill"> عصرته وخبّيت الزيت</label>
+        <label><input type="radio" name="mode" id="m_none" value=""> مازال / الزوز</label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>العمال</legend>
+      <div class="g">
+        <div><label for="f_workers">عدد العمال</label><input id="f_workers" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_wage">أجرة العامل الواحد</label><input id="f_wage" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_wagesTotal">أو مجموع الأجور مباشرة</label><input id="f_wagesTotal" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_paidWorkers">قدّاش خلّصت العمال فعلاً</label><input id="f_paidWorkers" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div class="calc" id="wagesCalc"></div>
+    </fieldset>
+
+    <fieldset><legend>الجني</legend>
+      <div class="g">
+        <div><label for="f_kg">الزيتون (كغ)</label><input id="f_kg" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_sacks">عدد الشكاير</label><input id="f_sacks" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div class="calc" id="sackCalc"></div>
+    </fieldset>
+
+    <fieldset id="secSell"><legend>بيع الزيتون</legend>
+      <div class="g">
+        <div><label for="f_price">سعر كيلو الزيتون</label><input id="f_price" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_received">المبلغ الي قبضته</label><input id="f_received" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="full"><label for="f_buyer">المشتري</label><input id="f_buyer" type="text" autocomplete="off"></div>
+      </div>
+      <div class="calc" id="sellCalc"></div>
+    </fieldset>
+
+    <fieldset id="secMill"><legend>المعصرة</legend>
+      <div class="g">
+        <div><label for="f_oil">الزيت الي خرج (<span class="u">لتر</span>)</label><input id="f_oil" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_millRate">أجرة المعصرة للكيلو زيتون</label><input id="f_millRate" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_millFee">أو أجرة المعصرة كاملة</label><input id="f_millFee" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_storage">وين الزيت مخزّن</label><input id="f_storage" type="text" autocomplete="off"></div>
+      </div>
+      <div class="calc" id="millCalc"></div>
+    </fieldset>
+
+    <fieldset><legend>سوم الباز النهار هذا</legend>
+      <label for="f_basePrice">سعر الزيت بالباز (د.ت لكل <span class="u">لتر</span>)</label>
+      <input id="f_basePrice" type="number" inputmode="decimal" step="any" min="0">
+      <div class="calc" id="baseCalc"></div>
+    </fieldset>
+
+    <fieldset><legend>المصاريف الأخرى</legend>
+      <div class="g">
+        <div><label for="f_food">الأكل</label><input id="f_food" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_fuel">الوقود (المازوط/البنزين)</label><input id="f_fuel" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_transport">النقل / كراء (جرار، سيارة)</label><input id="f_transport" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_equipment">المعدات (فراشات، سلالم، شكاير…)</label><input id="f_equipment" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="full"><label for="f_other">مصاريف أخرى</label><input id="f_other" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>بيع زيت من المخزون (فقط إذا بعت)</legend>
+      <div class="g">
+        <div><label for="f_oilSold">زيت بعته (<span class="u">لتر</span>)</label><input id="f_oilSold" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="f_oilReceived">المبلغ الي قبضته</label><input id="f_oilReceived" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div class="calc" id="saleCalc"></div>
+    </fieldset>
+
+    <fieldset><legend>ملاحظات</legend>
+      <label for="f_notes">أي شيء تحب تتذكّره</label><textarea id="f_notes"></textarea>
+    </fieldset>
+
+    <div class="preview">
+      <div><small>مصاريف النهار</small><b class="num" id="pExp">0</b></div>
+      <div><small>قيمة زيت النهار</small><b class="num" id="pVal">0</b></div>
+      <div class="pn"><small>الصافي المتوقّع</small><b class="num" id="pNet">0</b></div>
+    </div>
+    <p id="err"></p>
+    <div class="btns">
+      <button type="submit" class="save" id="saveBtn">حفظ اليوم</button>
+      <button type="button" class="cancel" id="cancelBtn">إلغاء</button>
+      <button type="button" class="del" id="delBtn" hidden>حذف هذا اليوم</button>
+    </div>
+    <p class="hint">كل الخانات اختيارية — اكتب فقط الي عندك.</p>
+  </form>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const F=['workers','wage','wagesTotal','paidWorkers','kg','sacks','oil','millRate','millFee','basePrice','food','fuel','transport','equipment','other','oilSold','oilReceived','received','price'];
+const SELL_ONLY=['price','received','buyer'],MILL_ONLY=['oil','millRate','millFee','storage'];
+const kind=e=>e.mode||(has(e.oil)||has(e.millFee)||has(e.millRate)?'mill':(has(e.price)||has(e.received))?'sell':'');
+const getMode=()=>document.querySelector('input[name=mode]:checked')?.value||'';
+function applyMode(){const m=getMode();$('secSell').hidden=m==='mill';$('secMill').hidden=m==='sell'}
+const T=['plot','storage','buyer','notes'];
+const MONTHS=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DN=['اثن','ثلا','أرب','خمي','جمع','سبت','أحد'];
+const LS='olive-harvest-v1',LSU='olive-harvest-unit';
+const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+const fmt=v=>nf.format(Math.round((v||0)*100)/100);
+const r2=v=>Math.round((v||0)*100)/100;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const has=v=>typeof v==='number'&&isFinite(v);
+const n0=v=>has(v)?v:0;
+const todayS=ymd(new Date());
+const shortDate=s=>{const d=parse(s);return d.getDate()+' '+MONTHS[d.getMonth()]};
+const longDate=s=>{const d=parse(s);return WD[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
+
+let data={},pending={},db=null,editing=null,delArm=false,gotFresh=false,flushing=false,syncErr=false,U='لتر';
+let viewY=new Date().getFullYear(),viewM=new Date().getMonth();
+try{U=localStorage.getItem(LSU)||'لتر'}catch(e){}
+
+function calc(e){
+  const wages=has(e.wagesTotal)?e.wagesTotal:n0(e.workers)*n0(e.wage);
+  const mill=has(e.millFee)?e.millFee:n0(e.kg)*n0(e.millRate);
+  const exp=wages+mill+n0(e.food)+n0(e.fuel)+n0(e.transport)+n0(e.equipment)+n0(e.other);
+  const expected=has(e.kg)&&has(e.price)?e.kg*e.price:null;
+  const oliveRec=has(e.received)?e.received:(expected??0);
+  const rec=oliveRec+n0(e.oilReceived);
+  const oilVal=has(e.oil)&&has(e.basePrice)?e.oil*e.basePrice:null;
+  const yld=has(e.oil)&&has(e.kg)&&e.kg>0?e.oil/e.kg*100:null;
+  const wOwed=has(e.paidWorkers)?wages-e.paidWorkers:null;
+  const owed=has(e.received)&&expected!=null?expected-e.received:null;
+  return{wages,mill,exp,rec,oliveRec,expected,oilVal,yld,wOwed,owed,net:n0(oilVal)+rec-exp};
+}
+const sorted=()=>Object.values(data).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const latestBase=()=>sorted().filter(e=>has(e.basePrice)).pop();
+
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({data,pending}))}catch(e){}}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){data=s.data||{};pending=s.pending||{}}}catch(e){}}
+
+function setSync(state){
+  const n=Object.keys(pending).length;let t;
+  if(state==='local'||(!db&&state!=='loading'))t='محفوظ على هذا الجهاز فقط — نزّل نسخة CSV من حين لآخر للاحتياط.';
+  else if(state==='err'||syncErr)t='تعذّر الاتصال — البيانات محفوظة على هذا الهاتف وسيُعاد إرسالها تلقائياً.';
+  else if(state==='slow')t='الاتصال بطيء… بياناتك على هذا الهاتف ظاهرة.';
+  else if(state==='loading')t='جارٍ التحميل…';
+  else if(n)t='جارٍ الحفظ…';
+  else t='✓ محفوظ في حسابك ويظهر على كل أجهزتك.';
+  $('sync').textContent=t;
+}
+
+function setUnit(u){
+  U=u;try{localStorage.setItem(LSU,u)}catch(e){}
+  document.querySelectorAll('.u').forEach(s=>s.textContent=u);
+  document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===u)));
+  render();if($('sheet').classList.contains('open'))upd();
+}
+
+function render(){
+  const list=sorted();
+  const t={exp:0,kg:0,sacks:0,oil:0,sold:0,rec:0,wOwed:0,owed:0,oilKg:0,oilForYield:0,kgSold:0,kgMill:0};
+  list.forEach(e=>{const c=calc(e),k=kind(e);t.exp+=c.exp;t.rec+=c.rec;t.kg+=n0(e.kg);t.sacks+=n0(e.sacks);t.oil+=n0(e.oil);t.sold+=n0(e.oilSold);
+    if(k==='sell')t.kgSold+=n0(e.kg);if(k==='mill')t.kgMill+=n0(e.kg);
+    if(c.wOwed>0.001)t.wOwed+=c.wOwed;if(c.owed>0.001)t.owed+=c.owed;
+    if(has(e.oil)&&has(e.kg)&&e.kg>0){t.oilKg+=e.kg;t.oilForYield+=e.oil}});
+  const stored=t.oil-t.sold,lb=latestBase();
+  const val=lb?stored*lb.basePrice:0;
+  $('tNet').textContent=fmt(val+t.rec-t.exp)+' د.ت';
+  $('tOil').textContent=fmt(stored)+(t.sold>0?' (بعت '+fmt(t.sold)+')':'');
+  $('tBaseLbl').textContent=lb?'آخر سوم باز ('+shortDate(lb.date)+')':'آخر سوم باز';
+  $('tBase').textContent=lb?fmt(lb.basePrice)+' د/'+U:'لم يُسجّل بعد';
+  $('tVal').textContent=lb?fmt(val)+' د.ت':'—';
+  $('tExp').textContent=fmt(t.exp)+' د.ت';
+  $('tRec').textContent=fmt(t.rec)+' د.ت';
+  $('tSplit').textContent=fmt(t.kgSold)+' · '+fmt(t.kgMill);
+  $('tKg').textContent=fmt(t.kg)+' · '+fmt(t.sacks);
+  $('tYield').textContent=t.oilKg>0?fmt(t.oilForYield/t.oilKg*100)+' '+U+' / 100 كغ':'—';
+  $('wOwed').hidden=!(t.wOwed>0.001);
+  $('wOwed').textContent='باقي عليك للعمال: '+fmt(t.wOwed)+' د.ت';
+  $('owed').hidden=!(t.owed>0.001);
+  $('owed').textContent='مبالغ بيع لم تُقبض بعد: '+fmt(t.owed)+' د.ت';
+  $('addBtn').textContent='+ إضافة اليوم رقم '+(list.length+1);
+  renderCal();renderDays(list);
+}
+
+function renderCal(){
+  $('monthLbl').textContent=MONTHS[viewM]+' '+viewY;
+  const lead=(new Date(viewY,viewM,1).getDay()+6)%7,n=new Date(viewY,viewM+1,0).getDate();
+  let h=DN.map(x=>`<div class="dn">${x}</div>`).join('');
+  for(let i=0;i<lead;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){
+    const id=viewY+'-'+pad(viewM+1)+'-'+pad(d),e=data[id];
+    const sm=e?(has(e.kg)?`<small class="num">${fmt(e.kg)} كغ</small>`:has(e.oil)?`<small class="num">${fmt(e.oil)} ${U}</small>`:'<small>✓</small>'):'';
+    h+=`<button type="button" class="${e?'has':''}${id===todayS?' today':''}" data-date="${id}" aria-label="${d} ${MONTHS[viewM]}${e?' — مسجّل':''}">${d}${sm}</button>`;
+  }
+  $('cal').innerHTML=h;
+}
+
+function renderDays(list){
+  const el=$('days');
+  if(!list.length){el.innerHTML='<div class="emptymsg">لا توجد أيام مسجلة بعد. اضغط «إضافة اليوم رقم 1» للبدء.</div>';return}
+  el.innerHTML=list.map((e,i)=>({e,i,c:calc(e)})).reverse().map(({e,i,c})=>{
+    const p=[],q=[],k=kind(e);
+    if(k)p.push(`<b>${k==='sell'?'بعت الزيتون':'عصرت وخبّيت'}</b>`);
+    if(has(e.kg))p.push(`زيتون <b class="num">${fmt(e.kg)}</b> كغ`);
+    if(has(e.price))p.push(`سعر الكيلو <b class="num">${fmt(e.price)}</b>`);
+    if(has(e.sacks))p.push(`شكاير <b class="num">${fmt(e.sacks)}</b>`);
+    if(has(e.workers))p.push(`عمال <b class="num">${fmt(e.workers)}</b>`);
+    if(has(e.oil))p.push(`زيت <b class="num">${fmt(e.oil)}</b> ${U}`);
+    if(c.yld!=null)p.push(`مردودية <b class="num">${fmt(c.yld)}</b>/100كغ`);
+    if(has(e.basePrice))p.push(`سوم الباز <b class="num">${fmt(e.basePrice)}</b> د/${U}`);
+    q.push(`المصاريف <b class="num">${fmt(c.exp)}</b>`);
+    if(c.oilVal!=null)q.push(`قيمة الزيت <b class="num">${fmt(c.oilVal)}</b>`);
+    if(has(e.oilSold))q.push(`بعت <b class="num">${fmt(e.oilSold)}</b> ${U}`);
+    if(c.rec)q.push(`قبضت <b class="num">${fmt(c.rec)}</b>`);
+    if(c.owed>0.001)q.push(`<span class="neg">باقي عند المشتري <b class="num">${fmt(c.owed)}</b></span>`);
+    if(c.wOwed>0.001)q.push(`<span class="neg">باقي للعمال <b class="num">${fmt(c.wOwed)}</b></span>`);
+    const extra=[e.plot&&'القطعة: '+e.plot,e.storage&&'مخزّن: '+e.storage,e.buyer&&'المشتري: '+e.buyer,e.notes].filter(Boolean);
+    return `<button type="button" class="day" data-id="${esc(e.date)}"><div class="top"><b>اليوم ${i+1}</b><span>${esc(longDate(e.date))}</span></div>${p.length?`<div class="row">${p.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<div class="row">${q.map(x=>`<span>${x}</span>`).join('')}</div>${extra.length?`<div class="row">${extra.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</button>`;
+  }).join('');
+}
+
+function defaultDate(){
+  if(!data[todayS])return todayS;
+  const d=parse(sorted().pop().date);d.setDate(d.getDate()+1);
+  while(data[ymd(d)])d.setDate(d.getDate()+1);
+  return ymd(d);
+}
+
+function readForm(){
+  const e={date:$('fDate').value};
+  const m=getMode();if(m)e.mode=m;
+  const skip=m==='mill'?SELL_ONLY:m==='sell'?MILL_ONLY:[];
+  F.forEach(k=>{if(skip.includes(k))return;const v=$('f_'+k).value.trim();if(v!==''&&isFinite(+v))e[k]=+v});
+  T.forEach(k=>{if(skip.includes(k))return;const v=$('f_'+k).value.trim();if(v)e[k]=v});
+  return e;
+}
+
+function upd(){
+  applyMode();
+  const e=readForm(),c=calc(e);
+  let sv='';
+  if(c.expected!=null){sv='الكمية × السعر = '+fmt(c.expected)+' د.ت';
+    if(c.owed!=null&&Math.abs(c.owed)>0.001)sv+=c.owed>0?' · باقي لك '+fmt(c.owed):' · قبضت زيادة '+fmt(-c.owed);}
+  else if(has(e.received))sv='نحسب المداخيل من المبلغ المقبوض.';
+  $('sellCalc').textContent=sv;
+  $('pExp').textContent=fmt(c.exp);$('pVal').textContent=c.oilVal!=null?fmt(c.oilVal):'—';$('pNet').textContent=fmt(c.net);
+  let w=has(e.wagesTotal)?'نستعمل المجموع المكتوب: '+fmt(e.wagesTotal)+' د.ت':(has(e.workers)&&has(e.wage)?'مجموع الأجور: '+fmt(c.wages)+' د.ت':'');
+  if(c.wOwed!=null)w+=(w?' · ':'')+(c.wOwed>0.001?'باقي عليك '+fmt(c.wOwed):c.wOwed<-0.001?'خلّصت زيادة '+fmt(-c.wOwed):'خالص ✓');
+  $('wagesCalc').textContent=w;
+  $('sackCalc').textContent=has(e.kg)&&has(e.sacks)&&e.sacks>0?'معدل الشكارة: '+fmt(e.kg/e.sacks)+' كغ':'';
+  const m=[];
+  if(!has(e.millFee)&&has(e.kg)&&has(e.millRate))m.push('أجرة المعصرة: '+fmt(c.mill)+' د.ت');
+  if(c.yld!=null)m.push('المردودية: '+fmt(c.yld)+' '+U+' لكل 100 كغ زيتون');
+  $('millCalc').textContent=m.join(' · ');
+  const lb=sorted().filter(x=>x.date!==editing&&has(x.basePrice)&&x.date<=e.date).pop();
+  let b='';
+  if(c.oilVal!=null)b='قيمة زيت النهار بهذا السوم: '+fmt(c.oilVal)+' د.ت';
+  if(lb)b+=(b?' · ':'')+'السوم السابق ('+shortDate(lb.date)+'): '+fmt(lb.basePrice);
+  $('baseCalc').textContent=b;
+  $('saleCalc').textContent=has(e.oilSold)&&has(e.oilReceived)&&e.oilSold>0?'سعر البيع: '+fmt(e.oilReceived/e.oilSold)+' د/'+U:'';
+  const pos=sorted().filter(x=>x.date!==editing&&x.date<e.date).length+1;
+  $('fTitle').textContent=(editing?'تعديل اليوم ':'اليوم رقم ')+pos;
+  $('fDay').textContent=/^\d{4}-\d\d-\d\d$/.test(e.date)?longDate(e.date):'';
+  $('err').textContent='';
+}
+
+function openForm(id,date){
+  editing=id||null;delArm=false;
+  const e=id?data[id]:null,last=sorted().filter(x=>x.date!==id).pop();
+  $('fDate').value=e?e.date:(date||defaultDate());
+  F.forEach(k=>{$('f_'+k).value=e&&has(e[k])?e[k]:''});
+  T.forEach(k=>{$('f_'+k).value=e?.[k]||''});
+  const m=e?kind(e):'';
+  $('m_sell').checked=m==='sell';$('m_mill').checked=m==='mill';$('m_none').checked=!m;
+  let pre=false;
+  if(!e&&last&&has(last.wage)){$('f_wage').value=last.wage;pre=true}
+  $('prefillHint').hidden=!pre;
+  $('delBtn').hidden=!e;$('delBtn').textContent='حذف هذا اليوم';
+  $('sheet').classList.add('open');$('form').scrollTop=0;
+  upd();
+}
+function closeForm(){$('sheet').classList.remove('open');editing=null}
+
+function save(){
+  const e=readForm();
+  if(!/^\d{4}-\d\d-\d\d$/.test(e.date)){$('err').textContent='اختر التاريخ أولاً.';return}
+  if(e.date!==editing&&data[e.date]){$('err').textContent='هذا التاريخ مسجّل من قبل — افتحه من التقويم لتعديله.';return}
+  e.updated=Date.now();
+  if(editing&&editing!==e.date){delete data[editing];pending[editing]=null}
+  data[e.date]=e;pending[e.date]=e;
+  const d=parse(e.date);viewY=d.getFullYear();viewM=d.getMonth();
+  saveLocal();closeForm();render();setSync();flush();
+}
+function del(){
+  if(!editing)return;
+  if(!delArm){delArm=true;$('delBtn').textContent='اضغط مرة أخرى لتأكيد الحذف';return}
+  delete data[editing];pending[editing]=null;
+  saveLocal();closeForm();render();setSync();flush();
+}
+
+async function flush(){
+  if(!db||flushing||!gotFresh)return;
+  flushing=true;syncErr=false;
+  for(const id of Object.keys(pending)){
+    const v=pending[id];
+    try{
+      if(v===null)await db.doc('harvest/'+id).delete();
+      else await db.doc('harvest/'+id).set(v);
+      if(pending[id]===v)delete pending[id];
+    }catch(err){syncErr=true;break}
+  }
+  saveLocal();flushing=false;setSync();
+  if(!syncErr&&Object.keys(pending).length)setTimeout(flush,0);
+}
+setInterval(()=>{if(Object.keys(pending).length)flush()},30000);
+
+async function connect(){
+  const timer=setTimeout(()=>{if(!gotFresh)setSync(db?'slow':'local')},10000);
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);setSync('local');return}
+  db.collection('harvest').onSnapshot(snap=>{
+    const cached=!!snap.metadata?.fromCache;
+    if(cached&&!snap.docs.length)return;
+    const next={};
+    snap.docs.forEach(s=>{const v=s.data();if(v&&v.date)next[v.date]={...v}});
+    Object.entries(pending).forEach(([id,v])=>{if(v===null)delete next[id];else next[id]=v});
+    data=next;
+    if(!cached&&!gotFresh){gotFresh=true;clearTimeout(timer)}
+    saveLocal();render();setSync();
+    if(!cached)flush();
+  },()=>{clearTimeout(timer);syncErr=true;setSync('err')});
+}
+
+function csv(){
+  const H=['اليوم','التاريخ','العملية','القطعة','عدد العمال','أجرة العامل','مجموع الأجور','خلّصت العمال','باقي للعمال','الزيتون (كغ)','الشكاير','الزيت ('+U+')','المردودية /100كغ','أجرة المعصرة','مكان التخزين','سوم الباز (د/'+U+')','قيمة الزيت','الأكل','الوقود','النقل/الكراء','المعدات','مصاريف أخرى','مجموع المصاريف','سعر كيلو الزيتون','مقبوض من بيع الزيتون','المشتري','زيت مباع','مقبوض من بيع الزيت','ملاحظات'];
+  const q=v=>{const s=v==null?'':String(v);return /[",\n;\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const rows=sorted().map((e,i)=>{const c=calc(e);const k=kind(e);return[i+1,e.date,k==='sell'?'بيع زيتون':k==='mill'?'عصر وتخزين':'',e.plot,e.workers,e.wage,r2(c.wages),e.paidWorkers,c.wOwed!=null?r2(c.wOwed):'',e.kg,e.sacks,e.oil,c.yld!=null?r2(c.yld):'',r2(c.mill),e.storage,e.basePrice,c.oilVal!=null?r2(c.oilVal):'',e.food,e.fuel,e.transport,e.equipment,e.other,r2(c.exp),e.price,c.oliveRec?r2(c.oliveRec):'',e.buyer,e.oilSold,e.oilReceived,e.notes]});
+  return '\ufeff'+[H,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+}
+function summary(){
+  const list=sorted();let exp=0,kg=0,oil=0,sold=0,rec=0;
+  const lines=list.map((e,i)=>{const c=calc(e);exp+=c.exp;rec+=c.rec;kg+=n0(e.kg);oil+=n0(e.oil);sold+=n0(e.oilSold);
+    return `اليوم ${i+1} (${e.date}): ${has(e.kg)?fmt(e.kg)+' كغ زيتون، ':''}${has(e.oil)?fmt(e.oil)+' '+U+' زيت، ':''}${has(e.basePrice)?'سوم الباز '+fmt(e.basePrice)+'، ':''}مصاريف ${fmt(c.exp)}`});
+  const lb=latestBase(),st=oil-sold,val=lb?st*lb.basePrice:0;
+  return ['دفتر جني الزيتون',...lines,'—',`المجموع: ${fmt(kg)} كغ زيتون · ${fmt(st)} ${U} زيت مخزّن`,`المصاريف ${fmt(exp)} د.ت`,lb?`قيمة الزيت بسوم ${lb.date} (${fmt(lb.basePrice)}): ${fmt(val)} د.ت`:'لم يُسجّل سوم الباز بعد',`الربح المتوقّع: ${fmt(val+rec-exp)} د.ت`].join('\n');
+}
+const msg=t=>{$('toolMsg').textContent=t};
+
+$('addBtn').addEventListener('click',()=>openForm(null));
+$('prevM').addEventListener('click',()=>{viewM--;if(viewM<0){viewM=11;viewY--}renderCal()});
+$('nextM').addEventListener('click',()=>{viewM++;if(viewM>11){viewM=0;viewY++}renderCal()});
+$('cal').addEventListener('click',ev=>{const b=ev.target.closest('button[data-date]');if(!b)return;const id=b.dataset.date;data[id]?openForm(id):openForm(null,id)});
+$('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(b)openForm(b.dataset.id)});
+document.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>setUnit(b.dataset.unit)));
+$('form').addEventListener('input',upd);
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{
+  const last=sorted().filter(x=>x.date!==editing).reverse();
+  if(getMode()==='mill'){
+    const lm=last.find(x=>has(x.millRate)),ls=last.find(x=>x.storage);
+    if(lm&&!$('f_millRate').value&&!$('f_millFee').value)$('f_millRate').value=lm.millRate;
+    if(ls&&!$('f_storage').value)$('f_storage').value=ls.storage;
+  }else if(getMode()==='sell'){
+    const lp=last.find(x=>has(x.price));
+    if(lp&&!$('f_price').value)$('f_price').value=lp.price;
+  }
+  upd();
+}));
+$('form').addEventListener('submit',ev=>{ev.preventDefault();save()});
+$('cancelBtn').addEventListener('click',closeForm);
+$('delBtn').addEventListener('click',del);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('sheet').classList.contains('open'))closeForm()});
+$('csvBtn').addEventListener('click',async()=>{
+  if(!Object.keys(data).length){msg('لا توجد بيانات للتنزيل بعد.');return}
+  try{
+    const dl=window.claude?.use?await window.claude.use('downloads'):null;
+    if(!dl){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));
+      a.download='olive-harvest-'+todayS+'.csv';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      msg('تم التنزيل ✓ — افتحه بـ Excel أو Google Sheets.');return;
+    }
+    await dl.save({filename:'olive-harvest-'+todayS+'.csv',data:csv()});
+    msg('تم التنزيل ✓ — افتحه بـ Excel أو Google Sheets.');
+  }catch(e){msg(e?.code==='declined'?'تم الإلغاء.':e?.code==='host_unavailable'?'هذا التطبيق لا يحفظ الملفات — افتح الصفحة من المتصفح للتنزيل.':'تعذّر التنزيل — جرّب «نسخ الملخص».')}
+});
+$('copyBtn').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(summary());msg('تم نسخ الملخص ✓')}catch(e){msg('تعذّر النسخ في هذا المتصفح.')}
+});
+
+function start(s){
+  loadLocal();setUnit(U);setSync('loading');
+  if(s&&s.open&&s.vals){
+    openForm(s.editing&&data[s.editing]?s.editing:null);
+    Object.entries(s.vals).forEach(([i,v])=>{if($(i))$(i).value=v});
+    if(s.mode!=null)$(s.mode==='sell'?'m_sell':s.mode==='mill'?'m_mill':'m_none').checked=true;
+    upd();
+  }
+  connect();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({open:$('sheet').classList.contains('open'),editing,mode:getMode(),vals:Object.fromEntries(['fDate',...F.map(k=>'f_'+k),...T.map(k=>'f_'+k)].map(i=>[i,$(i).value]))}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
